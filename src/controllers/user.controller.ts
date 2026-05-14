@@ -34,7 +34,7 @@ const UserController = {
     let id: number | undefined;
 
     try {
-      id = Number.parseInt(req.params.id);
+      id = Number.parseInt(req.params.id as string);
     } catch (error) {
       const response = createErrorResponse({
         status: statusCode.clientError.unprocessableContent,

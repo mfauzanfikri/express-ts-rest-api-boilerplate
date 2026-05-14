@@ -73,12 +73,6 @@ const AuthController = {
       username: user.username,
     });
 
-    const response = createSuccessResponse({
-      status: statusCode.success.ok,
-      message: 'authorized',
-      data: { user: { id: user.id, username: user.username } },
-    });
-
     return res
       .cookie('accessToken', accessToken, {
         maxAge: 60 * 60 * 1000,
@@ -90,8 +84,14 @@ const AuthController = {
         secure: process.env.NODE_ENV === 'production' ? true : false,
         httpOnly: true,
       })
-      .status(response.status)
-      .json(response);
+      .status(200)
+      .json({
+        access_token: accessToken,
+        token_type: 'Bearer',
+        expires_in: 3600,
+        refresh_token: refreshToken,
+        user: { id: user.id, username: user.username }
+      });
   },
 
   authToken: async (req: Request, res: Response) => {
@@ -147,13 +147,12 @@ const AuthController = {
             secure: false,
             httpOnly: true,
           })
+          .status(200)
           .json({
-            success: true,
-            status: 200,
-            message: 'authorized',
-            data: {
-              user: { id: user.id, username: user.username },
-            },
+            access_token: generatedToken.accessToken,
+            token_type: 'Bearer',
+            expires_in: 3600,
+            user: { id: user.id, username: user.username }
           });
       } catch (error) {
         const response = createErrorResponse({
@@ -196,13 +195,11 @@ const AuthController = {
       return sendJsonResponse(res, response);
     }
 
-    return res.json({
-      success: true,
-      status: 200,
-      message: 'authorized',
-      data: {
-        user: { id: user.id, username: user.username },
-      },
+    return res.status(200).json({
+      access_token: accessToken,
+      token_type: 'Bearer',
+      expires_in: 3600,
+      user: { id: user.id, username: user.username }
     });
   },
   logout: async (_: Request, res: Response) => {

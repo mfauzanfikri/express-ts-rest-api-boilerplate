@@ -7,3 +7,4 @@ prisma/migrations
 
 # Files
 package-lock.json
+dist/
